@@ -2,7 +2,7 @@ import { SearchBar } from '../components/SearchBar';
 import { SearchResult } from '../components/SearchResult';
 import { useSearch } from '../hooks/useSearch';
 
-const USER_ID = 'default-user';
+const USER_ID = 'pradyun';
 
 export function Search() {
   const { query, setQuery, results, loading, search } = useSearch(USER_ID);

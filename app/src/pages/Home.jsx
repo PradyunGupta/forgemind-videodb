@@ -5,7 +5,7 @@ import { ReplayModal } from '../components/ReplayModal';
 import { useCapture } from '../hooks/useCapture';
 import { getResume, getEpisodes, getEpisodeReplay } from '../api';
 
-const USER_ID = 'default-user';
+const USER_ID = 'pradyun';
 
 export function Home() {
   const [resumeData, setResumeData] = useState(null);
@@ -19,6 +19,11 @@ export function Home() {
   }, []);
 
   async function handleEpisodeClick(episode) {
+    // Use the stream_url directly from the episode if available
+    if (episode.stream_url) {
+      setReplayUrl(episode.stream_url);
+      return;
+    }
     try {
       const data = await getEpisodeReplay(episode.id);
       if (data.stream_url) setReplayUrl(data.stream_url);

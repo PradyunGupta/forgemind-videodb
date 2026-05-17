@@ -33,6 +33,7 @@ export function ResumeCard({ data }) {
   }
 
   const badgeColor = TYPE_COLORS[data.episode_type] || '#6b7280';
+  const isPlayerUrl = data.replay_url && (data.replay_url.includes('player.videodb.io') || data.replay_url.includes('/watch'));
 
   return (
     <div className="resume-card">
@@ -54,12 +55,22 @@ export function ResumeCard({ data }) {
         </div>
       )}
       {data.replay_url && (
-        <video
-          className="resume-card__video"
-          src={data.replay_url}
-          controls
-          muted
-        />
+        isPlayerUrl ? (
+          <iframe
+            className="resume-card__video"
+            src={data.replay_url}
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            style={{ border: 'none', width: '100%', height: '300px', borderRadius: '8px' }}
+          />
+        ) : (
+          <video
+            className="resume-card__video"
+            src={data.replay_url}
+            controls
+            muted
+          />
+        )
       )}
     </div>
   );

@@ -23,23 +23,21 @@ async def get_resume(user_id: str):
     if not latest:
         return {"message": "No previous sessions found. Start capturing to begin."}
     
-    # Generate replay URL for the key moment
-    replay_url = None
-    if latest.get("video_id"):
+    # Use the stream_url stored in the episode directly
+    replay_url = latest.get("stream_url")
+    
+    # If we have a video_id, try to generate a fresh stream URL
+    if not replay_url and latest.get("video_id"):
         try:
             conn = connect()
             coll = conn.get_collection()
             video = coll.get_video(latest["video_id"])
-            start = latest.get("key_moment_start", latest.get("start_time", 0))
-            end = latest.get("key_moment_end", latest.get("end_time", 60))
-            replay_url = video.generate_stream(start=start, end=end)
+            replay_url = video.generate_stream()
         except Exception as e:
             print(f"Error generating replay URL: {e}")
     
-    # Generate voice narration
+    # Skip voice generation for now — it's slow and not critical for demo
     voice_url = None
-    if latest.get("summary"):
-        voice_url = await _generate_voice_resume(latest["summary"])
     
     return {
         "title": latest.get("title"),
@@ -50,26 +48,3 @@ async def get_resume(user_id: str):
         "voice_url": voice_url,
         "last_active": latest.get("end_time"),
     }
-
-
-# NOTE: This function calls the VideoDB SDK to generate TTS voice narration
-async def _generate_voice_resume(narrative: str) -> str | None:
-    """Convert the 'Yesterday you...' text into spoken audio via OmniVoice."""
-    try:
-        conn = connect()
-        coll = conn.get_collection()
-        sandbox_id = get_sandbox_id()
-        
-        job = coll.generate_voice(
-            text=narrative,
-            model_name="k2-fsa/OmniVoice",
-            sandbox_id=sandbox_id,
-            config={
-                "instructions": "calm, focused male voice, like a thoughtful senior developer"
-            },
-        )
-        audio = job.wait(timeout=900, interval=5)
-        return audio.generate_url()
-    except Exception as e:
-        print(f"Voice generation error: {e}")
-        return None
