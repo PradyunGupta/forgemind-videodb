@@ -83,7 +83,7 @@ Built for the [VideoDB Hackathon](https://hackday.videodb.io) · May 16–18, 20
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/your-username/forgemind.git
+git clone https://github.com/PradyunGupta/forgemind-videodb.git
 cd forgemind
 cp .env.example server/.env
 # Edit server/.env and add your VIDEODB_API_KEY
