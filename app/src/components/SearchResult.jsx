@@ -1,4 +1,6 @@
 export function SearchResult({ result }) {
+  const isPlayerUrl = result.stream_url && (result.stream_url.includes('player.videodb.io') || result.stream_url.includes('/watch'));
+
   return (
     <div className="search-result">
       <p className="search-result__text">{result.text}</p>
@@ -13,12 +15,22 @@ export function SearchResult({ result }) {
         )}
       </div>
       {result.stream_url && (
-        <video
-          className="search-result__video"
-          src={result.stream_url}
-          controls
-          muted
-        />
+        isPlayerUrl ? (
+          <iframe
+            className="search-result__video"
+            src={result.stream_url}
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            style={{ border: 'none', width: '100%', height: '200px', borderRadius: '8px' }}
+          />
+        ) : (
+          <video
+            className="search-result__video"
+            src={result.stream_url}
+            controls
+            muted
+          />
+        )
       )}
     </div>
   );

@@ -1,16 +1,46 @@
 """
-Webhook routes for VideoDB real-time alerts.
-POST /webhooks/error-detected — called when an error is detected on screen.
+Webhook routes for VideoDB real-time events.
+POST /webhooks/videodb — handles all capture session lifecycle events
+POST /webhooks/error-detected — called when an error is detected on screen
 """
 
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, BackgroundTasks
 
 from db.database import save_error_event
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
+
+
+@router.post("/videodb")
+async def videodb_webhook(request: Request, background_tasks: BackgroundTasks):
+    """Handle VideoDB capture session lifecycle webhooks."""
+    payload = await request.json()
+    event = payload.get("event", "")
+    session_id = payload.get("capture_session_id", "")
+    
+    print(f"[Webhook] {event} for session {session_id}")
+    
+    if event == "capture_session.active":
+        # Capture started — RTStreams are now available
+        # Start AI indexing in background
+        rtstreams = payload.get("data", {}).get("rtstreams", [])
+        print(f"  RTStreams available: {[r.get('name') for r in rtstreams]}")
+    
+    elif event == "capture_session.exported":
+        # Export complete — video is ready
+        video_id = payload.get("data", {}).get("exported_video_id")
+        print(f"  Exported video: {video_id}")
+    
+    elif event == "capture_session.stopped":
+        print(f"  Session stopped, export will follow")
+    
+    elif event == "capture_session.failed":
+        print(f"  Session FAILED: {payload.get('data', {})}")
+    
+    return {"status": "received"}
 
 
 @router.post("/error-detected")

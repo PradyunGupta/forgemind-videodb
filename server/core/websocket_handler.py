@@ -92,8 +92,6 @@ async def start_indexing(session_id: str, user_id: str):
         
         # Raw transcription
         audio_stream.start_transcript(
-            model_name="openai/whisper-large-v3-turbo",
-            sandbox_id=sandbox_id,
             ws_connection_id=ws.connection_id,
         )
         print(f"Audio indexing + transcription started on {audio_stream.id}")

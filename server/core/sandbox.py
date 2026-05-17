@@ -1,15 +1,14 @@
 """
 Sandbox lifecycle management for VideoDB compute credits.
-Creates a single medium-tier sandbox at app startup and exposes SANDBOX_ID.
+Creates a medium-tier sandbox at app startup and exposes SANDBOX_ID.
 """
 
 import threading
 from videodb import connect, SandboxTier
 
-# Module-level singleton — initialized by create_sandbox()
+# Module-level singleton — set after sandbox is ready
 SANDBOX_ID = None
 _sandbox = None
-_ready = False
 
 
 # NOTE: This function calls the VideoDB SDK to create and manage a sandbox
@@ -22,16 +21,26 @@ def create_sandbox():
 
 def _create_sandbox_sync():
     """Blocking sandbox creation — runs in background thread."""
-    global SANDBOX_ID, _sandbox, _ready
-    
-    conn = connect()
-    _sandbox = conn.create_sandbox(
-        tier=SandboxTier.medium,
-    )
-    _sandbox.wait_for_ready(timeout=300, interval=5)
-    SANDBOX_ID = _sandbox.id
-    _ready = True
-    print(f"Sandbox ready: {SANDBOX_ID}, Status: {_sandbox.status}")
+    global SANDBOX_ID, _sandbox
+
+    try:
+        conn = connect()
+
+        # Check if there's already an active sandbox we can reuse
+        for sb in conn.list_sandboxes():
+            if sb.status == "active" and sb.tier == "medium":
+                SANDBOX_ID = sb.id
+                _sandbox = sb
+                print(f"Reusing existing sandbox: {SANDBOX_ID}")
+                return
+
+        # Create a new one
+        _sandbox = conn.create_sandbox(tier=SandboxTier.medium)
+        _sandbox.wait_for_ready(timeout=300, interval=5)
+        SANDBOX_ID = _sandbox.id
+        print(f"Sandbox ready: {SANDBOX_ID}, Status: {_sandbox.status}")
+    except Exception as e:
+        print(f"Sandbox creation failed: {e}")
 
 
 # NOTE: This function calls the VideoDB SDK to stop the sandbox
@@ -53,4 +62,4 @@ def get_sandbox_id() -> str | None:
 
 def is_sandbox_ready() -> bool:
     """Check if the sandbox is ready."""
-    return _ready
+    return SANDBOX_ID is not None
