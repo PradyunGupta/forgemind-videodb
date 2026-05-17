@@ -1,0 +1,7 @@
+git+https://github.com/Video-DB/videodb-python.git@hackathon
+fastapi
+uvicorn[standard]
+anthropic
+python-dotenv
+aiohttp
+sqlite-utils
